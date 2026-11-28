@@ -1,0 +1,71 @@
+<resources>
+    <string name="app_name">EcoMeter</string>
+    <string name="app_subtitle">Personal Carbon &amp; Earths Calculator</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_calculator">Calculator</string>
+    <string name="nav_conserve">Conserve</string>
+
+    <!-- Actions & Top Bar -->
+    <string name="action_settings">Grid &amp; Theme Settings</string>
+    <string name="action_reset_average">Reset to Average Lifestyle</string>
+    <string name="action_reset_short">Reset</string>
+    <string name="action_share_summary">Share / Download Summary</string>
+    <string name="action_share_short">Share</string>
+    <string name="action_download_txt">Save Summary (.txt)</string>
+    <string name="action_share_text">Share via Apps</string>
+    <string name="action_undo">Undo</string>
+    <string name="snackbar_reset_done">Lifestyle reset to average baseline</string>
+    <string name="snackbar_saved_file">EcoMeter summary saved</string>
+    <string name="snackbar_save_error">Could not save summary file</string>
+
+    <!-- Earths Hero -->
+    <string name="earths_hero_label">PLANETARY IMPACT</string>
+    <string name="earths_hero_question">How Many Earths Do You Need?</string>
+    <string name="earths_status_sustainable">Sustainable Zone</string>
+    <string name="earths_status_moderate">Moderate Overshoot</string>
+    <string name="earths_status_high">High Overshoot</string>
+    <string name="earths_threshold_note">Sustainable threshold: 2.0 tonnes CO₂e / person / year (1.5°C pathway)</string>
+
+    <!-- KPI Cards -->
+    <string name="kpi_hourly_label">Hourly Rate</string>
+    <string name="kpi_daily_label">Daily Emissions</string>
+    <string name="kpi_annual_label">Annual Footprint</string>
+    <string name="unit_kg_hr">kg CO₂/hr</string>
+    <string name="unit_kg_day">kg CO₂/day</string>
+    <string name="unit_tonnes_yr">t CO₂e/yr</string>
+
+    <!-- Breakdown -->
+    <string name="breakdown_title">Emissions Breakdown</string>
+    <string name="breakdown_subtitle">Tap a category to inspect its share</string>
+    <string name="cat_ac">Air Conditioners</string>
+    <string name="cat_fans">Ceiling &amp; Room Fans</string>
+    <string name="cat_bulbs">LED Bulbs</string>
+    <string name="cat_vehicles">Cars &amp; Bikes</string>
+    <string name="cat_public_transport">Public Transport</string>
+    <string name="cat_flights">Flights</string>
+    <string name="cat_clothes">Clothes &amp; Wardrobe</string>
+    <string name="cat_diet">Diet Footprint</string>
+
+    <!-- Input Categories -->
+    <string name="section_electricity">Home Electricity</string>
+    <string name="section_transport">Transport &amp; Travel</string>
+    <string name="section_lifestyle">Lifestyle &amp; Clothes</string>
+
+    <!-- Conservation -->
+    <string name="conserve_title">How to Conserve &amp; Cut Your Carbon</string>
+    <string name="conserve_subtitle">Toggle eco-swaps below to test-drive savings and watch your Earths score drop in real time.</string>
+    <string name="conserve_conventional">Conventional</string>
+    <string name="conserve_eco_method">Eco Method</string>
+    <string name="conserve_apply_habit">Apply This Habit</string>
+    <string name="conserve_habit_applied">Habit Applied</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Calculator Settings</string>
+    <string name="settings_grid_title">Electricity Grid Emission Factor</string>
+    <string name="settings_grid_desc">Default is 0.675 kg CO₂/kWh. Select a region or fine-tune for your local power grid.</string>
+    <string name="settings_theme_title">Appearance</string>
+    <string name="settings_theme_dark">Eco Slate Dark</string>
+    <string name="settings_theme_light">Crisp Alabaster Light</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "EcoMeter",
+  "description": "Personal Carbon Footprint & Earths Calculator with real-time emissions analytics and interactive conservation savings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
