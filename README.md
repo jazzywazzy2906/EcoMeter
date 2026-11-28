@@ -1,20 +1,36 @@
 # EcoMeter: Personal Carbon Footprint & Earths Calculator
 
-An interactive Android app that calculates your personal carbon footprint in real time across Home Electricity, Transportation & Travel, and Lifestyle & Clothes, visualizes how many Earths humanity would need if everyone lived like you, and lets you test-drive six interactive conservation swaps.
+An interactive personal carbon footprint and planetary impact calculator built for **both Android (native Kotlin/Compose APK) and iPhone / iPad / Web (installable PWA)**.
 
-## Download & Install on Android (One-Click APK)
+---
 
-Whenever you push to `main` (or trigger the **Build & Publish EcoMeter APK** workflow in the **Actions** tab), GitHub automatically builds a single installable **`EcoMeter.apk`** file and publishes it under **Releases**.
+## 1. iPhone, iPad & Any Browser (Installable Web App / PWA)
 
-Share this direct one-click download link with parents (replace `YOUR_USERNAME` and `YOUR_REPO` with your GitHub details):
+Enable **GitHub Pages** once in your repository:
+1. Open your GitHub repository → **Settings** → **Pages**.
+2. Under **Build and deployment → Source**, choose **Deploy from a branch** → select **`main`** and folder **`/docs`** → click **Save** *(or choose **GitHub Actions** to deploy via the automated workflow)*.
 
+Within 1–2 minutes, your live app URL will be:
+```text
+https://YOUR_USERNAME.github.io/YOUR_REPO/
+```
+
+### How iPhone Parents Install It Like an App
+1. Open the link above in **Safari** on an iPhone.
+2. Tap the **Share** icon (`↑`) at the bottom of Safari.
+3. Scroll down and tap **Add to Home Screen** → tap **Add**.
+4. **EcoMeter** now appears on the iPhone home screen with its own app icon and runs full-screen offline!
+
+---
+
+## 2. Android Phones (Direct One-Click APK)
+
+Whenever you push to `main`, GitHub Actions builds a single installable **`EcoMeter.apk`** file under **Releases**:
 ```text
 https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/EcoMeter.apk
 ```
 
-Clicking that link on an Android phone immediately downloads `EcoMeter.apk`.
-
-### Installation Steps for Parents
+### How Android Parents Install It
 1. Tap the direct download link above on an Android phone.
 2. Open the downloaded **`EcoMeter.apk`** file.
-3. If Android shows a security prompt, tap **Settings** -> turn on **Allow from this source**, then tap **Install**.
+3. If prompted, allow **Install unknown apps** for your browser, then tap **Install**.

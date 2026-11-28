@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>EcoMeter — Personal Carbon Footprint &amp; Earths Calculator</title>
+  <meta name="description" content="Calculate your personal carbon footprint in real time, see how many Earths humanity would need, and test-drive conservation swaps." />
+
+  <!-- PWA & Apple iOS Home Screen Support -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#091310" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EcoMeter" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="icons/icon-192.png" alt="EcoMeter logo" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">EcoMeter</h1>
+          <p class="brand-sub">Personal Carbon &amp; Earths Calculator</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-theme" title="Switch Dark / Light theme" aria-label="Switch theme">
+          <span id="theme-icon">☀️</span>
+        </button>
+        <button class="icon-btn" id="btn-reset-top" title="Reset to Average Lifestyle" aria-label="Reset to average lifestyle">
+          ↺
+        </button>
+        <button class="icon-btn" id="btn-share-top" title="Share / Download Summary" aria-label="Share or download summary">
+          ↗
+        </button>
+        <button class="icon-btn accent" id="btn-settings" title="Grid &amp; Theme Settings" aria-label="Open settings">
+          ⚙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Smart iOS Safari "Add to Home Screen" Install Banner -->
+  <div id="ios-install-banner" class="ios-banner hidden" role="region" aria-label="Install EcoMeter on iPhone">
+    <div class="ios-banner-inner">
+      <img src="icons/apple-touch-icon.png" alt="" class="ios-banner-icon" />
+      <div class="ios-banner-text">
+        <strong>Install EcoMeter on your iPhone</strong>
+        <span>Tap <b>Share</b> (↑) in Safari, then tap <b>Add to Home Screen</b> for a full-screen app icon.</span>
+      </div>
+      <button class="ios-banner-close" id="btn-dismiss-ios" aria-label="Dismiss install tip">✕</button>
+    </div>
+  </div>
+
+  <!-- Compact Sticky Earths Banner (mobile only, shown on Calculator & Conserve tabs) -->
+  <div id="compact-earths-wrap" class="compact-wrap hidden">
+    <button id="compact-earths-banner" class="compact-banner zone-high" type="button">
+      <div class="compact-left">
+        <div id="compact-globes" class="compact-globes"></div>
+        <div>
+          <div id="compact-earths-val" class="mono compact-val">2.9 Earths</div>
+          <div id="compact-tonnes-val" class="mono compact-sub">5.71 t CO₂e/yr</div>
+        </div>
+      </div>
+      <div id="compact-badge" class="compact-badge">High Overshoot</div>
+    </button>
+  </div>
+
+  <!-- Main Responsive Layout -->
+  <main class="app-shell">
+    <!-- Left / Overview Column (always visible on desktop; Tab 1 on mobile) -->
+    <section id="pane-dashboard" class="pane pane-overview active-tab">
+      <!-- Dynamic Earths Hero Card -->
+      <article id="earths-hero" class="hero-card zone-high">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="hero-header">
+            <span class="hero-kicker">🌍 PLANETARY IMPACT</span>
+            <span id="hero-status-badge" class="status-pill">High Overshoot</span>
+          </div>
+
+          <div class="hero-metric-row">
+            <div class="hero-number-group">
+              <span id="hero-earths-num" class="hero-number mono">2.9</span>
+              <span id="hero-earths-word" class="hero-word">Earths</span>
+            </div>
+            <div id="hero-savings-pill" class="savings-pill hidden">-0.0 Earths</div>
+          </div>
+
+          <div id="hero-globes-row" class="globes-row" aria-label="Dynamic Earth globes visualization"></div>
+
+          <p id="hero-readout" class="hero-readout">
+            If everyone lived like you, humanity would need <strong class="mono">2.9 Earths</strong> to live comfortably.
+          </p>
+
+          <p class="hero-footnote">
+            🌱 Sustainable threshold: 2.0 tonnes CO₂e / person / year (1.5°C pathway)
+          </p>
+        </div>
+      </article>
+
+      <!-- Live KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Hourly Rate</div>
+          <div id="kpi-hourly" class="kpi-value mono">0.65</div>
+          <div class="kpi-unit mono teal">kg CO₂/hr</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Daily Emissions</div>
+          <div id="kpi-daily" class="kpi-value mono">15.7</div>
+          <div class="kpi-unit mono emerald">kg CO₂/day</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Annual Footprint</div>
+          <div id="kpi-annual" class="kpi-value mono">5.71</div>
+          <div class="kpi-unit mono amber">t CO₂e/yr</div>
+        </div>
+      </div>
+
+      <!-- Mobile Quick-Jump Cards -->
+      <div class="quick-nav-row mobile-only">
+        <button class="quick-card" data-jump="calculator" type="button">
+          <span class="quick-icon">🎛️</span>
+          <div>
+            <strong>Adjust Habits</strong>
+            <span>AC, vehicles, clothes</span>
+          </div>
+        </button>
+        <button class="quick-card eco" data-jump="conserve" type="button">
+          <span class="quick-icon">🌿</span>
+          <div>
+            <strong>Cut Carbon</strong>
+            <span id="quick-conserve-sub">6 eco-swaps ready</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Emissions Breakdown Card -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Emissions Breakdown</h2>
+            <p class="muted">Tap a category to inspect its share</p>
+          </div>
+          <span id="breakdown-total-pill" class="pill mono">5,713 kg/yr</span>
+        </div>
+
+        <div class="donut-container">
+          <svg id="donut-svg" viewBox="0 0 220 220" class="donut-svg" aria-label="Carbon footprint breakdown chart"></svg>
+          <button id="donut-center" class="donut-center" type="button" title="Reset selection">
+            <span id="donut-center-label" class="donut-center-label">TOTAL</span>
+            <span id="donut-center-val" class="donut-center-val mono">5.71t</span>
+            <span id="donut-center-sub" class="donut-center-sub">CO₂e / year</span>
+          </button>
+        </div>
+
+        <div id="breakdown-bars" class="breakdown-bars"></div>
+      </article>
+
+      <!-- Action Buttons -->
+      <div class="action-row">
+        <button id="btn-reset-main" class="btn btn-outline" type="button">↺ Reset to Average Lifestyle</button>
+        <button id="btn-share-main" class="btn btn-primary" type="button">↗ Share / Download Summary</button>
+      </div>
+    </section>
+
+    <!-- Right / Interactive Column (Tabs on desktop switch between Calculator & Conserve; separate tabs on mobile) -->
+    <section class="pane-right">
+      <div class="desktop-tabs">
+        <button class="desktop-tab active" data-desktop-tab="calculator" type="button">🎛️ Habit Calculator</button>
+        <button class="desktop-tab" data-desktop-tab="conserve" type="button">🌿 Conserve &amp; Cut Carbon</button>
+      </div>
+
+      <!-- Calculator Section -->
+      <div id="pane-calculator" class="pane active-desktop-pane">
+        <div class="filter-row" id="input-filter-row">
+          <button class="chip active" data-filter="all" type="button">All</button>
+          <button class="chip" data-filter="electricity" type="button">⚡ Electricity</button>
+          <button class="chip" data-filter="transport" type="button">🚗 Transport</button>
+          <button class="chip" data-filter="lifestyle" type="button">👕 Lifestyle</button>
+        </div>
+
+        <!-- A. Home Electricity -->
+        <details class="input-card" id="sec-electricity" open>
+          <summary class="input-card-header">
+            <div class="input-card-title">
+              <span class="cat-badge ac">⚡</span>
+              <div>
+                <h3>Home Electricity</h3>
+                <span id="grid-subtitle" class="muted">Grid: 0.675 kg CO₂/kWh</span>
+              </div>
+            </div>
+            <span id="sub-electricity" class="pill mono ac-text">2,651 kg</span>
+          </summary>
+
+          <div class="input-card-body">
+            <button id="btn-grid-quick" class="grid-quick-bar" type="button">
+              <span id="grid-quick-label">Grid emission factor: 0.675 kg/kWh</span>
+              <span class="link-accent">Change ⚙</span>
+            </button>
+
+            <!-- 1. Air Conditioners -->
+            <div class="subsection-title">❄️ Air Conditioners (ACs)</div>
+            <div class="stepper-row">
+              <span>Number of ACs used</span>
+              <div class="stepper">
+                <button class="step-btn" data-step="acCount" data-delta="-1" type="button" aria-label="Decrease ACs">−</button>
+                <span id="val-acCount" class="mono step-val">1 unit</span>
+                <button class="step-btn" data-step="acCount" data-delta="1" type="button" aria-label="Increase ACs">+</button>
+              </div>
+            </div>
+            <div class="slider-block">
+              <div class="slider-header">
+                <span>Average hours run per day</span>
+                <span id="val-acHours" class="mono accent-text">6.0 hrs/day</span>
+              </div>
+              <input id="range-acHours" type="range" min="0" max="24" step="0.5" value="6" />
+            </div>
+            <div class="option-stack" id="opts-acType">
+              <button class="opt-card active" data-key="acType" data-val="STANDARD_1_5_TON" type="button">
+                <strong>1.5-Ton Standard</strong>
+                <span>~1.5 kWh/hr (18–22°C)</span>
+              </button>
+              <button class="opt-card" data-key="acType" data-val="INVERTER_5_STAR" type="button">
+                <strong>5-Star Inverter</strong>
+                <span>~1.0 kWh/hr (24–26°C)</span>
+              </button>
+              <button class="opt-card" data-key="acType" data-val="ECO_MODE" type="button">
+                <strong>Eco + Fan Assist</strong>
+                <span>~0.75 kWh/hr (26°C+)</span>
+              </button>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- 2. Ceiling / Room Fans -->
+            <div class="subsection-title">🌀 Ceiling / Room Fans</div>
+            <div class="stepper-row">
+              <span>Number of fans running</span>
+              <div class="stepper">
+                <button class="step-btn" data-step="fanCount" data-delta="-1" type="button" aria-label="Decrease fans">−</button>
+                <span id="val-fanCount" class="mono step-val">2 fans</span>
+                <button class="step-btn" data-step="fanCount" data-delta="1" type="button" aria-label="Increase fans">+</button>
+              </div>
+            </div>
+            <div class="slider-block">
+              <div class="slider-header">
+                <span>Average hours run per day</span>
+                <span id="val-fanHours" class="mono accent-text">10.0 hrs/day</span>
+              </div>
+              <input id="range-fanHours" type="range" min="0" max="24" step="0.5" value="10" />
+            </div>
+            <div class="option-stack two-col" id="opts-fanType">
+              <button class="opt-card active" data-key="fanType" data-val="STANDARD_70W" type="button">
+                <strong>Standard Fan</strong>
+                <span>70W AC motor</span>
+              </button>
+              <button class="opt-card" data-key="fanType" data-val="BLDC_28W" type="button">
+                <strong>BLDC Eco Fan</strong>
+                <span>28W Energy-Saver</span>
+              </button>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- 3. LED Bulbs -->
+            <div class="subsection-title">💡 LED Bulbs</div>
+            <div class="stepper-row">
+              <span>Number of bulbs used</span>
+              <div class="stepper">
+                <button class="step-btn" data-step="bulbCount" data-delta="-1" type="button" aria-label="Decrease bulbs">−</button>
+                <span id="val-bulbCount" class="mono step-val">6 bulbs</span>
+                <button class="step-btn" data-step="bulbCount" data-delta="1" type="button" aria-label="Increase bulbs">+</button>
+              </div>
+            </div>
+            <div class="slider-block">
+              <div class="slider-header">
+                <span>Average hours run per day</span>
+                <span id="val-bulbHours" class="mono accent-text">6.0 hrs/day</span>
+              </div>
+              <input id="range-bulbHours" type="range" min="0" max="24" step="0.5" value="6" />
+            </div>
+            <div class="chip-group" id="opts-bulbType">
+              <button class="chip active" data-key="bulbType" data-val="LED_10W" type="button">10W LED</button>
+              <button class="chip" data-key="bulbType" data-val="ECO_LED_7W" type="button">7W Eco LED</button>
+              <button class="chip" data-key="bulbType" data-val="CFL_18W" type="button">18W CFL</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- B. Transportation & Travel -->
+        <details class="input-card" id="sec-transport" open>
+          <summary class="input-card-header">
+            <div class="input-card-title">
+              <span class="cat-badge vehicles">🚗</span>
+              <div>
+                <h3>Transport &amp; Travel</h3>
+                <span class="muted">Vehicles, transit &amp; flights</span>
+              </div>
+            </div>
+            <span id="sub-transport" class="pill mono vehicles-text">2,865 kg</span>
+          </summary>
+
+          <div class="input-card-body">
+            <!-- Cars -->
+            <div class="subsection-title">🚙 Personal Cars</div>
+            <div class="stepper-row">
+              <span>Cars owned</span>
+              <div class="stepper">
+                <button class="step-btn" data-step="carCount" data-delta="-1" type="button" aria-label="Decrease cars">−</button>
+                <span id="val-carCount" class="mono step-val">1 car</span>
+                <button class="step-btn" data-step="carCount" data-delta="1" type="button" aria-label="Increase cars">+</button>
+              </div>
+            </div>
+            <div id="car-details">
+              <p id="car-mfg-note" class="helper-note">Includes amortized manufacturing: +800 kg CO₂/yr (8,000 kg / 10 yrs per car)</p>
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Regular distance driven</span>
+                  <span id="val-carKm" class="mono accent-text">18 km/day</span>
+                </div>
+                <input id="range-carKm" type="range" min="0" max="150" step="1" value="18" />
+              </div>
+              <div class="chip-group" id="opts-carFuel">
+                <button class="chip active" data-key="carFuelType" data-val="PETROL" type="button">Petrol (0.15)</button>
+                <button class="chip" data-key="carFuelType" data-val="DIESEL" type="button">Diesel (0.17)</button>
+                <button class="chip" data-key="carFuelType" data-val="EV" type="button">EV (0.08)</button>
+              </div>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- Bikes / Scooters -->
+            <div class="subsection-title">🛵 Bikes &amp; Scooters</div>
+            <div class="stepper-row">
+              <span>Bikes / scooters owned</span>
+              <div class="stepper">
+                <button class="step-btn" data-step="bikeCount" data-delta="-1" type="button" aria-label="Decrease bikes">−</button>
+                <span id="val-bikeCount" class="mono step-val">1 bike</span>
+                <button class="step-btn" data-step="bikeCount" data-delta="1" type="button" aria-label="Increase bikes">+</button>
+              </div>
+            </div>
+            <div id="bike-details">
+              <p id="bike-mfg-note" class="helper-note">Includes amortized manufacturing: +75 kg CO₂/yr (750 kg / 10 yrs per bike)</p>
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Regular distance ridden</span>
+                  <span id="val-bikeKm" class="mono accent-text">6 km/day</span>
+                </div>
+                <input id="range-bikeKm" type="range" min="0" max="100" step="1" value="6" />
+              </div>
+              <div class="chip-group" id="opts-bikeFuel">
+                <button class="chip active" data-key="bikeFuelType" data-val="PETROL" type="button">Petrol (0.05)</button>
+                <button class="chip" data-key="bikeFuelType" data-val="EV" type="button">EV (0.02)</button>
+              </div>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- Public Transport -->
+            <div class="subsection-row">
+              <div class="subsection-title">🚇 Public Transport</div>
+              <button id="btn-transit-unit" class="unit-toggle-pill" type="button">Daily km</button>
+            </div>
+            <div class="slider-block">
+              <div class="slider-header">
+                <span>Public Bus (0.04 kg/km)</span>
+                <span id="val-busKm" class="mono accent-text">4 km/day</span>
+              </div>
+              <input id="range-busKm" type="range" min="0" max="80" step="1" value="4" />
+            </div>
+            <div class="slider-block">
+              <div class="slider-header">
+                <span>Metro / Train (0.02 kg/km)</span>
+                <span id="val-metroKm" class="mono accent-text">5 km/day</span>
+              </div>
+              <input id="range-metroKm" type="range" min="0" max="100" step="1" value="5" />
+            </div>
+
+            <hr class="divider" />
+
+            <!-- Flights -->
+            <div class="subsection-title">✈️ Flight Transportation</div>
+            <div class="slider-block">
+              <div class="slider-header">
+                <span>Flight hours per year (~200 kg/hr)</span>
+                <span id="val-flightHours" class="mono accent-text">4 hrs/yr</span>
+              </div>
+              <input id="range-flightHours" type="range" min="0" max="80" step="1" value="4" />
+            </div>
+            <div class="flight-quick-row">
+              <button class="flight-chip" data-add-flight="2" type="button">+ Short-Haul (2h)</button>
+              <button class="flight-chip" data-add-flight="8" type="button">+ Long-Haul (8h)</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- C. Lifestyle & Clothes -->
+        <details class="input-card" id="sec-lifestyle" open>
+          <summary class="input-card-header">
+            <div class="input-card-title">
+              <span class="cat-badge clothes">👕</span>
+              <div>
+                <h3>Lifestyle &amp; Clothes</h3>
+                <span class="muted">Annual apparel &amp; optional diet</span>
+              </div>
+            </div>
+            <span id="sub-lifestyle" class="pill mono clothes-text">197 kg</span>
+          </summary>
+
+          <div class="input-card-body">
+            <div class="subsection-title">🛍️ New Clothes Purchased / Year</div>
+            <div class="stepper-row">
+              <span>T-Shirts &amp; Tops (~6 kg CO₂ each)</span>
+              <div class="stepper">
+                <button class="step-btn" data-step="tShirtsPerYear" data-delta="-1" type="button">−</button>
+                <span id="val-tShirtsPerYear" class="mono step-val">8 /yr</span>
+                <button class="step-btn" data-step="tShirtsPerYear" data-delta="1" type="button">+</button>
+              </div>
+            </div>
+            <div class="stepper-row">
+              <span>Jeans &amp; Trousers (~33 kg CO₂ each)</span>
+              <div class="stepper">
+                <button class="step-btn" data-step="jeansPerYear" data-delta="-1" type="button">−</button>
+                <span id="val-jeansPerYear" class="mono step-val">3 /yr</span>
+                <button class="step-btn" data-step="jeansPerYear" data-delta="1" type="button">+</button>
+              </div>
+            </div>
+            <div class="stepper-row">
+              <span>Jackets &amp; Shoes (~25 kg CO₂ each)</span>
+              <div class="stepper">
+                <button class="step-btn" data-step="jacketsShoesPerYear" data-delta="-1" type="button">−</button>
+                <span id="val-jacketsShoesPerYear" class="mono step-val">2 /yr</span>
+                <button class="step-btn" data-step="jacketsShoesPerYear" data-delta="1" type="button">+</button>
+              </div>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="subsection-title">🥗 Diet Type (Optional)</div>
+            <div class="chip-group" id="opts-dietType">
+              <button class="chip active" data-key="dietType" data-val="EXCLUDED" type="button">Off</button>
+              <button class="chip" data-key="dietType" data-val="VEGETARIAN" type="button">Vegetarian</button>
+              <button class="chip" data-key="dietType" data-val="MIXED" type="button">Mixed</button>
+              <button class="chip" data-key="dietType" data-val="HEAVY_MEAT" type="button">Heavy Meat</button>
+            </div>
+            <p id="diet-note" class="helper-note hidden"></p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Conservation Section -->
+      <div id="pane-conserve" class="pane">
+        <div class="conserve-banner">
+          <div class="conserve-banner-top">
+            <h2>✨ How to Conserve &amp; Cut Your Carbon</h2>
+            <p class="muted">Toggle eco-swaps below to test-drive savings and watch your Earths score drop in real time.</p>
+          </div>
+          <div class="conserve-banner-stats">
+            <div>
+              <span id="active-swaps-label" class="kicker-green">ACTIVE SAVINGS (0/6)</span>
+              <div id="active-savings-kg" class="mono conserve-big">-0 kg CO₂/yr</div>
+              <div id="active-savings-earths" class="mono conserve-shift hidden"></div>
+            </div>
+            <button id="btn-toggle-all-habits" class="btn btn-outline-green" type="button">Try All 6</button>
+          </div>
+        </div>
+
+        <div id="conservation-cards" class="conservation-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" data-tab="dashboard" type="button">
+      <span class="nav-icon">📊</span>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-item" data-tab="calculator" type="button">
+      <span class="nav-icon">🎛️</span>
+      <span>Calculator</span>
+    </button>
+    <button class="nav-item" data-tab="conserve" type="button">
+      <span class="nav-icon">🌿</span>
+      <span>Conserve</span>
+    </button>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="settings-title">Calculator Settings</h2>
+        <button class="icon-btn" data-close-modal="modal-settings" aria-label="Close settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="slider-header">
+          <strong>⚡ Grid Emission Factor</strong>
+          <span id="val-gridFactor" class="mono accent-text">0.675 kg/kWh</span>
+        </div>
+        <p class="muted">Default is 0.675 kg CO₂/kWh. Pick a region or fine-tune for your local power grid.</p>
+        <div id="grid-presets" class="chip-group"></div>
+        <input id="range-gridFactor" type="range" min="0.05" max="1.10" step="0.005" value="0.675" />
+
+        <hr class="divider" />
+
+        <strong>Appearance</strong>
+        <div class="chip-group">
+          <button class="chip active" id="theme-dark-btn" type="button">🌙 Eco Slate Dark</button>
+          <button class="chip" id="theme-light-btn" type="button">☀️ Crisp Alabaster Light</button>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="ios-tip-card">
+          <strong>📱 Install on iPhone / iPad</strong>
+          <p class="muted">Open this page in Safari → tap the <b>Share</b> button (↑) → tap <b>Add to Home Screen</b>. EcoMeter will install with its own icon and work offline.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share / Download Summary Modal -->
+  <div id="modal-share" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="share-title">Share / Download Summary</h2>
+        <button class="icon-btn" data-close-modal="modal-share" aria-label="Close share modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre id="share-preview" class="report-preview mono"></pre>
+        <div class="share-actions">
+          <button id="btn-download-txt" class="btn btn-outline" type="button">⬇️ Save .txt</button>
+          <button id="btn-copy-report" class="btn btn-outline" type="button">📋 Copy</button>
+          <button id="btn-native-share" class="btn btn-primary" type="button">↗ Share</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Undo Snackbar -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button id="toast-action" class="toast-btn hidden" type="button">Undo</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "EcoMeter: Carbon Footprint & Earths Calculator",
+  "short_name": "EcoMeter",
+  "description": "Personal Carbon Footprint & Earths Calculator with live emissions tracking and conservation savings.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#091310",
+  "theme_color": "#091310",
+  "categories": ["utilities", "lifestyle", "education"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
